@@ -1,0 +1,19 @@
+============================= test session starts =============================
+collecting ... collected 7 items
+
+tests/test_ac1_plaintext.py::test_mobile_change_stores_masked_old_and_new_with_digests PASSED [ 14%]
+tests/test_ac1_plaintext.py::test_full_table_scan_finds_no_plaintext PASSED [ 28%]
+tests/test_ac1_plaintext.py::test_native_table_text_scan_on_postgresql SKIPPED [ 42%]
+tests/test_ac1_plaintext.py::test_update_mobile_alone_leaves_no_trace_of_the_number PASSED [ 57%]
+tests/test_ac1_plaintext.py::test_every_stored_snapshot_only_names_registered_fields PASSED [ 71%]
+tests/test_ac1_plaintext.py::test_unionid_is_digest_only_in_history PASSED [ 85%]
+tests/test_ac1_plaintext.py::test_api_response_carries_no_plaintext PASSED [100%]
+
+============================== warnings summary ===============================
+C:\Users\Administrator\.venvs\hf-bgm\Lib\site-packages\starlette\testclient.py:40
+  C:\Users\Administrator\.venvs\hf-bgm\Lib\site-packages\starlette\testclient.py:40: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    _PortalFactoryType = typing.Callable[[], typing.ContextManager[anyio.abc.BlockingPortal]]
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+- generated xml file: E:\AI接单\Clawhunt-4\delivery\work\2879\repo\docs\checks\junit\ac1.xml -
+=================== 6 passed, 1 skipped, 1 warning in 0.70s ===================

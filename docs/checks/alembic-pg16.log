@@ -1,0 +1,14 @@
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Running upgrade  -> 0001_crm_change_log, create crm_contact and the shared crm_change_log table
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+0001_crm_change_log (head)
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Running downgrade 0001_crm_change_log -> , create crm_contact and the shared crm_change_log table
+dialect: postgresql (16, 16)
+version: PostgreSQL 16.16 on x86_64-pc-linux-gnu, compiled by gcc (GCC) 12.3.0 20230508 (Anolis OS 12.3.0-15), 64-bit
+extension: plpgsql 1.0
+extension: vector 0.8.7
+public tables: academy_enrollments, academy_sessions, activities, activity_cancel_receipts, ai_review_queue, alembic_version, alembic_version_crm2879, artifacts, audit_record, enrollments, entitlement_entries, entitlement_refunds, kb_chunks, kb_documents, kb_spaces, learning_records, notification_logs, notification_subscriptions, processed_events, training_camp_applications
