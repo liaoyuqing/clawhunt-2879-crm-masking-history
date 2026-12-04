@@ -1,0 +1,27 @@
+============================= test session starts =============================
+platform win32 -- Python 3.11.9, pytest-8.4.2, pluggy-1.7.0 -- C:\Users\Administrator\.venvs\hf-bgm\Scripts\python.exe
+cachedir: .pytest_cache
+hypothesis profile 'default'
+metadata: {'Python': '3.11.9', 'Platform': 'Windows-10-10.0.26300-SP0', 'Packages': {'pytest': '8.4.2', 'pluggy': '1.7.0'}, 'Plugins': {'hypothesis': '6.170.27', 'asyncio': '1.5.0', 'cov': '6.0.0', 'html': '4.2.0', 'metadata': '3.1.1', 'playwright': '0.10.0', 'timeout': '2.3.1', 'xdist': '3.6.1', 'anyio': '4.15.1', 'hydra-core': '1.3.2', 'typeguard': '4.5.2'}, 'JAVA_HOME': 'D:\\dev\\jdk-17.0.20+8'}
+rootdir: E:\AI接单\Clawhunt-4\delivery\work\2879\repo
+configfile: pyproject.toml
+plugins: hypothesis-6.170.27, asyncio-1.5.0, cov-6.0.0, html-4.2.0, metadata-3.1.1, playwright-0.10.0, timeout-2.3.1, xdist-3.6.1, anyio-4.15.1, hydra-core-1.3.2, typeguard-4.5.2
+asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+collecting ... collected 7 items
+
+tests/test_ac1_plaintext.py::test_mobile_change_stores_masked_old_and_new_with_digests PASSED [ 14%]
+tests/test_ac1_plaintext.py::test_full_table_scan_finds_no_plaintext PASSED [ 28%]
+tests/test_ac1_plaintext.py::test_native_table_text_scan_on_postgresql SKIPPED [ 42%]
+tests/test_ac1_plaintext.py::test_update_mobile_alone_leaves_no_trace_of_the_number PASSED [ 57%]
+tests/test_ac1_plaintext.py::test_every_stored_snapshot_only_names_registered_fields PASSED [ 71%]
+tests/test_ac1_plaintext.py::test_unionid_is_digest_only_in_history PASSED [ 85%]
+tests/test_ac1_plaintext.py::test_api_response_carries_no_plaintext PASSED [100%]
+
+============================== warnings summary ===============================
+C:\Users\Administrator\.venvs\hf-bgm\Lib\site-packages\starlette\testclient.py:40
+  C:\Users\Administrator\.venvs\hf-bgm\Lib\site-packages\starlette\testclient.py:40: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    _PortalFactoryType = typing.Callable[[], typing.ContextManager[anyio.abc.BlockingPortal]]
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+- generated xml file: E:\AI接单\Clawhunt-4\delivery\work\2879\repo\docs\checks\junit\ac1.xml -
+=================== 6 passed, 1 skipped, 1 warning in 2.15s ===================

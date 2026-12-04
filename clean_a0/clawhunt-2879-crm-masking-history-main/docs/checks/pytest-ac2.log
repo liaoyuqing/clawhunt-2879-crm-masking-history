@@ -1,0 +1,18 @@
+============================= test session starts =============================
+collecting ... collected 6 items
+
+tests/test_ac2_digest.py::test_same_number_written_twice_gets_the_same_digest PASSED [ 16%]
+tests/test_ac2_digest.py::test_different_numbers_get_different_digests PASSED [ 33%]
+tests/test_ac2_digest.py::test_digest_matches_an_independent_hmac_computation PASSED [ 50%]
+tests/test_ac2_digest.py::test_separators_and_country_code_do_not_change_the_digest PASSED [ 66%]
+tests/test_ac2_digest.py::test_a_different_key_yields_a_different_digest PASSED [ 83%]
+tests/test_ac2_digest.py::test_rotating_the_process_key_changes_new_records_only PASSED [100%]
+
+============================== warnings summary ===============================
+C:\Users\Administrator\.venvs\hf-bgm\Lib\site-packages\starlette\testclient.py:40
+  C:\Users\Administrator\.venvs\hf-bgm\Lib\site-packages\starlette\testclient.py:40: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    _PortalFactoryType = typing.Callable[[], typing.ContextManager[anyio.abc.BlockingPortal]]
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+- generated xml file: E:\AI接单\Clawhunt-4\delivery\work\2879\repo\docs\checks\junit\ac2.xml -
+======================== 6 passed, 1 warning in 0.60s =========================

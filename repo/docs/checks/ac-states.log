@@ -1,0 +1,6 @@
+AC=AC1 status=PASS tests=7 failures=0 errors=0 skipped=1 log=docs/checks/pytest-ac1.log junit=docs/checks/junit/ac1.xml
+AC=AC2 status=PASS tests=6 failures=0 errors=0 skipped=0 log=docs/checks/pytest-ac2.log junit=docs/checks/junit/ac2.xml
+AC=AC3 status=PASS tests=8 failures=0 errors=0 skipped=0 log=docs/checks/pytest-ac3.log junit=docs/checks/junit/ac3.xml
+AC=AC4 status=PASS tests=7 failures=0 errors=0 skipped=0 log=docs/checks/pytest-ac4.log junit=docs/checks/junit/ac4.xml
+AC=SUITE-SQLITE status=PASS tests=88 failures=0 errors=0 skipped=1 log=docs/checks/pytest-full-sqlite.log junit=docs/checks/junit/suite-sqlite.xml
+AC=SUITE-PG16 status=PASS tests=88 failures=0 errors=0 skipped=0 log=docs/checks/pytest-full-pg16.log junit=docs/checks/junit/suite-pg16.xml

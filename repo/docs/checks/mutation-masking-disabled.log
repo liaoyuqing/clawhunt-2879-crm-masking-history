@@ -1,0 +1,1099 @@
+MUTATION ACTIVE: sanitize_snapshot now stores raw values
+FFsFFFF                                                                  [100%]
+================================== FAILURES ===================================
+__________ test_mobile_change_stores_masked_old_and_new_with_digests __________
+
+self = <sqlalchemy.engine.base.Connection object at 0x000001F39225EB50>
+dialect = <sqlalchemy.dialects.sqlite.pysqlite.SQLiteDialect_pysqlite object at 0x000001F3921E92D0>
+constructor = <bound method DefaultExecutionContext._init_compiled of <class 'sqlalchemy.dialects.sqlite.base.SQLiteExecutionContext'>>
+statement = <sqlalchemy.dialects.sqlite.base.SQLiteCompiler object at 0x000001F39226EA10>
+parameters = [{'action': 'create', 'actor': 'actor-001', 'actor_type': 'user', 'after': {'company_id': UUID('22222222-2222-2222-2222-222222222222'), 'email': 'zhang.wei@example.com', 'member_identity': 'member', 'mobile': '13800138000', ...}, ...}]
+execution_options = immutabledict({'compiled_cache': <sqlalchemy.util._collections.LRUCache object at 0x000001F392261030>})
+args = (<sqlalchemy.dialects.sqlite.base.SQLiteCompiler object at 0x000001F39226EA10>, [{'action': 'create', 'actor': 'actor-...dentity': 'member', 'mobile': '13800138000', ...}, ...}], <sqlalchemy.sql.dml.Insert object at 0x000001F39226E890>, [])
+kw = {'cache_hit': <CacheStats.CACHE_MISS: 1>}, yp = None
+conn = <sqlalchemy.pool.base._ConnectionFairy object at 0x000001F392252CF0>
+
+    def _execute_context(
+        self,
+        dialect: Dialect,
+        constructor: Callable[..., ExecutionContext],
+        statement: Union[str, Compiled],
+        parameters: Optional[_AnyMultiExecuteParams],
+        execution_options: _ExecuteOptions,
+        *args: Any,
+        **kw: Any,
+    ) -> CursorResult[Any]:
+        """Create an :class:`.ExecutionContext` and execute, returning
+        a :class:`_engine.CursorResult`."""
+    
+        if execution_options:
+            yp = execution_options.get("yield_per", None)
+            if yp:
+                execution_options = execution_options.union(
+                    {"stream_results": True, "max_row_buffer": yp}
+                )
+        try:
+            conn = self._dbapi_connection
+            if conn is None:
+                conn = self._revalidate_connection()
+    
+>           context = constructor(
+                dialect, self, conn, execution_options, *args, **kw
+            )
+
+C:\Users\Administrator\.venvs\hf-bgm\Lib\site-packages\sqlalchemy\engine\base.py:1815: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+C:\Users\Administrator\.venvs\hf-bgm\Lib\site-packages\sqlalchemy\engine\default.py:1474: in _init_compiled
+    l_param: List[Any] = [
+C:\Users\Administrator\.venvs\hf-bgm\Lib\site-packages\sqlalchemy\engine\default.py:1476: in <listcomp>
+    flattened_processors[key](compiled_params[key])
+C:\Users\Administrator\.venvs\hf-bgm\Lib\site-packages\sqlalchemy\sql\sqltypes.py:2720: in process
+    return json_serializer(value)
+           ^^^^^^^^^^^^^^^^^^^^^^
+D:\ai\ComfyUI-aki-v1.7\python\Lib\json\__init__.py:231: in dumps
+    return _default_encoder.encode(obj)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\ai\ComfyUI-aki-v1.7\python\Lib\json\encoder.py:200: in encode
+    chunks = self.iterencode(o, _one_shot=True)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\ai\ComfyUI-aki-v1.7\python\Lib\json\encoder.py:258: in iterencode
+    return _iterencode(o, 0)
+           ^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <json.encoder.JSONEncoder object at 0x000001F38C33A310>
+o = UUID('11111111-1111-1111-1111-111111111111')
+
+    def default(self, o):
+        """Implement this method in a subclass such that it returns
+        a serializable object for ``o``, or calls the base implementation
+        (to raise a ``TypeError``).
+    
+        For example, to support arbitrary iterators, you could
+        implement default like this::
+    
+            def default(self, o):
+                try:
+                    iterable = iter(o)
+                except TypeError:
+                    pass
+                else:
+                    return list(iterable)
+                # Let the base class default method raise the TypeError
+                return super().default(o)
+    
+        """
+>       raise TypeError(f'Object of type {o.__class__.__name__} '
+                        f'is not JSON serializable')
+E       TypeError: Object of type UUID is not JSON serializable
+
+D:\ai\ComfyUI-aki-v1.7\python\Lib\json\encoder.py:180: TypeError
+
+The above exception was the direct cause of the following exception:
+
+session = <sqlalchemy.orm.session.Session object at 0x000001F391528FD0>
+
+    def test_mobile_change_stores_masked_old_and_new_with_digests(session):
+>       contact = seed_contact_with_history(session)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_ac1_plaintext.py:77: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\test_ac1_plaintext.py:51: in seed_contact_with_history
+    contact = create_contact(
+app\service.py:58: in create_contact
+    history.record_change(
+app\history.py:133: in record_change
+    session.flush()
+C:\Users\Administrator\.venvs\hf-bgm\Lib\site-packages\sqlalchemy\orm\session.py:4352: in flush
+    self._flush(objects)
+C:\Users\Administrator\.venvs\hf-bgm\Lib\site-packages\sqlalchemy\orm\session.py:4487: in _flush
+    with util.safe_reraise():
+C:\Users\Administrator\.venvs\hf-bgm\Lib\site-packages\sqlalchemy\util\langhelpers.py:146: in __exit__
+    raise exc_value.with_traceback(exc_tb)
+C:\Users\Administrator\.venvs\hf-bgm\Lib\site-packages\sqlalchemy\orm\session.py:4448: in _flush
+    flush_context.execute()
+C:\Users\Administrator\.venvs\hf-bgm\Lib\site-packages\sqlalchemy\orm\unitofwork.py:466: in execute
+    rec.execute(self)
+C:\Users\Administrator\.venvs\hf-bgm\Lib\site-packages\sqlalchemy\orm\unitofwork.py:642: in execute
+    util.preloaded.orm_persistence.save_obj(
+C:\Users\Administrator\.venvs\hf-bgm\Lib\site-packages\sqlalchemy\orm\persistence.py:93: in save_obj
+    _emit_insert_statements(
+C:\Users\Administrator\.venvs\hf-bgm\Lib\site-packages\sqlalchemy\orm\persistence.py:1048: in _emit_insert_statements
+    result = connection.execute(
+C:\Users\Administrator\.venvs\hf-bgm\Lib\site-packages\sqlalchemy\engine\base.py:1418: in execute
+    return meth(
+C:\Users\Administrator\.venvs\hf-bgm\Lib\site-packages\sqlalchemy\sql\elements.py:515: in _execute_on_connection
+    return connection._execute_clauseelement(
+C:\Users\Administrator\.venvs\hf-bgm\Lib\site-packages\sqlalchemy\engine\base.py:1640: in _execute_clauseelement
+    ret = self._execute_context(
+C:\Users\Administrator\.venvs\hf-bgm\Lib\site-packages\sqlalchemy\engine\base.py:1821: in _execute_context
+    self._handle_dbapi_exception(
+C:\Users\Administrator\.venvs\hf-bgm\Lib\site-packages\sqlalchemy\engine\base.py:2355: in _handle_dbapi_exception
+    raise sqlalchemy_exception.with_traceback(exc_info[2]) from e
+C:\Users\Administrator\.venvs\hf-bgm\Lib\site-packages\sqlalchemy\engine\base.py:1815: in _execute_context
+    context = constructor(
+C:\Users\Administrator\.venvs\hf-bgm\Lib\site-packages\sqlalchemy\engine\default.py:1474: in _init_compiled
+    l_param: List[Any] = [
+C:\Users\Administrator\.venvs\hf-bgm\Lib\site-packages\sqlalchemy\engine\default.py:1476: in <listcomp>
+    flattened_processors[key](compiled_params[key])
+C:\Users\Administrator\.venvs\hf-bgm\Lib\site-packages\sqlalchemy\sql\sqltypes.py:2720: in process
+    return json_serializer(value)
+           ^^^^^^^^^^^^^^^^^^^^^^
+D:\ai\ComfyUI-aki-v1.7\python\Lib\json\__init__.py:231: in dumps
+    return _default_encoder.encode(obj)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\ai\ComfyUI-aki-v1.7\python\Lib\json\encoder.py:200: in encode
+    chunks = self.iterencode(o, _one_shot=True)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\ai\ComfyUI-aki-v1.7\python\Lib\json\encoder.py:258: in iterencode
+    return _iterencode(o, 0)
+           ^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <json.encoder.JSONEncoder object at 0x000001F38C33A310>
+o = UUID('11111111-1111-1111-1111-111111111111')
+
+    def default(self, o):
+        """Implement this method in a subclass such that it returns
+        a serializable object for ``o``, or calls the base implementation
+        (to raise a ``TypeError``).
+    
+        For example, to support arbitrary iterators, you could
+        implement default like this::
+    
+            def default(self, o):
+                try:
+                    iterable = iter(o)
+                except TypeError:
+                    pass
+                else:
+                    return list(iterable)
+                # Let the base class default method raise the TypeError
+                return super().default(o)
+    
+        """
+>       raise TypeError(f'Object of type {o.__class__.__name__} '
+                        f'is not JSON serializable')
+E       sqlalchemy.exc.StatementError: (builtins.TypeError) Object of type UUID is not JSON serializable
+E       [SQL: INSERT INTO crm_change_log (id, object_type, object_id, action, actor, actor_type, reason, operation_id, "before", "after", changes, org_id, site_id, created_at, created_by, updated_at, deleted_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)]
+E       [parameters: [{'created_at': datetime.datetime(2026, 12, 4, 15, 32, 17, 598765, tzinfo=datetime.timezone.utc), 'id': UUID('0b7e76d2-fdda-4325-aca1-44f293013695'), ' ... (1051 characters truncated) ... onid', 'old': None, 'new': 'wx-unionid-0f9a2c7d4b6e'}], 'action': 'create', 'reason': None, 'site_id': None, 'operation_id': None, 'deleted_at': None}]]
+
+D:\ai\ComfyUI-aki-v1.7\python\Lib\json\encoder.py:180: StatementError
+___________________ test_full_table_scan_finds_no_plaintext ___________________
+
+self = <sqlalchemy.engine.base.Connection object at 0x000001F393FDBFD0>
+dialect = <sqlalchemy.dialects.sqlite.pysqlite.SQLiteDialect_pysqlite object at 0x000001F3921E92D0>
+constructor = <bound method DefaultExecutionContext._init_compiled of <class 'sqlalchemy.dialects.sqlite.base.SQLiteExecutionContext'>>
+statement = <sqlalchemy.dialects.sqlite.base.SQLiteCompiler object at 0x000001F39226EA10>
+parameters = [{'action': 'create', 'actor': 'actor-001', 'actor_type': 'user', 'after': {'company_id': UUID('22222222-2222-2222-2222-222222222222'), 'email': 'zhang.wei@example.com', 'member_identity': 'member', 'mobile': '13800138000', ...}, ...}]
+execution_options = immutabledict({'compiled_cache': <sqlalchemy.util._collections.LRUCache object at 0x000001F392261030>})
+args = (<sqlalchemy.dialects.sqlite.base.SQLiteCompiler object at 0x000001F39226EA10>, [{'action': 'create', 'actor': 'actor-...dentity': 'member', 'mobile': '13800138000', ...}, ...}], <sqlalchemy.sql.dml.Insert object at 0x000001F39226E890>, [])
+kw = {'cache_hit': <CacheStats.CACHE_HIT: 0>}, yp = None
+conn = <sqlalchemy.pool.base._ConnectionFairy object at 0x000001F394723E90>
+
+    def _execute_context(
+        self,
+        dialect: Dialect,
+        constructor: Callable[..., ExecutionContext],
+        statement: Union[str, Compiled],
+        parameters: Optional[_AnyMultiExecuteParams],
+        execution_options: _ExecuteOptions,
+        *args: Any,
+        **kw: Any,
+    ) -> CursorResult[Any]:
+        """Create an :class:`.ExecutionContext` and execute, returning
+        a :class:`_engine.CursorResult`."""
+    
+        if execution_options:
+            yp = execution_options.get("yield_per", None)
+            if yp:
+                execution_options = execution_options.union(
+                    {"stream_results": True, "max_row_buffer": yp}
+                )
+        try:
+            conn = self._dbapi_connection
+            if conn is None:
+                conn = self._revalidate_connection()
+    
+>           context = constructor(
+                dialect, self, conn, execution_options, *args, **kw
+            )
+
+C:\Users\Administrator\.venvs\hf-bgm\Lib\site-packages\sqlalchemy\engine\base.py:1815: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+C:\Users\Administrator\.venvs\hf-bgm\Lib\site-packages\sqlalchemy\engine\default.py:1474: in _init_compiled
+    l_param: List[Any] = [
+C:\Users\Administrator\.venvs\hf-bgm\Lib\site-packages\sqlalchemy\engine\default.py:1476: in <listcomp>
+    flattened_processors[key](compiled_params[key])
+C:\Users\Administrator\.venvs\hf-bgm\Lib\site-packages\sqlalchemy\sql\sqltypes.py:2720: in process
+    return json_serializer(value)
+           ^^^^^^^^^^^^^^^^^^^^^^
+D:\ai\ComfyUI-aki-v1.7\python\Lib\json\__init__.py:231: in dumps
+    return _default_encoder.encode(obj)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\ai\ComfyUI-aki-v1.7\python\Lib\json\encoder.py:200: in encode
+    chunks = self.iterencode(o, _one_shot=True)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\ai\ComfyUI-aki-v1.7\python\Lib\json\encoder.py:258: in iterencode
+    return _iterencode(o, 0)
+           ^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <json.encoder.JSONEncoder object at 0x000001F38C33A310>
+o = UUID('11111111-1111-1111-1111-111111111111')
+
+    def default(self, o):
+        """Implement this method in a subclass such that it returns
+        a serializable object for ``o``, or calls the base implementation
+        (to raise a ``TypeError``).
+    
+        For example, to support arbitrary iterators, you could
+        implement default like this::
+    
+            def default(self, o):
+                try:
+                    iterable = iter(o)
+                except TypeError:
+                    pass
+                else:
+                    return list(iterable)
+                # Let the base class default method raise the TypeError
+                return super().default(o)
+    
+        """
+>       raise TypeError(f'Object of type {o.__class__.__name__} '
+                        f'is not JSON serializable')
+E       TypeError: Object of type UUID is not JSON serializable
+
+D:\ai\ComfyUI-aki-v1.7\python\Lib\json\encoder.py:180: TypeError
+
+The above exception was the direct cause of the following exception:
+
+session = <sqlalchemy.orm.session.Session object at 0x000001F393FDBA90>
+
+    def test_full_table_scan_finds_no_plaintext(session):
+>       contact = seed_contact_with_history(session)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_ac1_plaintext.py:97: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\test_ac1_plaintext.py:51: in seed_contact_with_history
+    contact = create_contact(
+app\service.py:58: in create_contact
+    history.record_change(
+app\history.py:133: in record_change
+    session.flush()
+C:\Users\Administrator\.venvs\hf-bgm\Lib\site-packages\sqlalchemy\orm\session.py:4352: in flush
+    self._flush(objects)
+C:\Users\Administrator\.venvs\hf-bgm\Lib\site-packages\sqlalchemy\orm\session.py:4487: in _flush
+    with util.safe_reraise():
+C:\Users\Administrator\.venvs\hf-bgm\Lib\site-packages\sqlalchemy\util\langhelpers.py:146: in __exit__
+    raise exc_value.with_traceback(exc_tb)
+C:\Users\Administrator\.venvs\hf-bgm\Lib\site-packages\sqlalchemy\orm\session.py:4448: in _flush
+    flush_context.execute()
+C:\Users\Administrator\.venvs\hf-bgm\Lib\site-packages\sqlalchemy\orm\unitofwork.py:466: in execute
+    rec.execute(self)
+C:\Users\Administrator\.venvs\hf-bgm\Lib\site-packages\sqlalchemy\orm\unitofwork.py:642: in execute
+    util.preloaded.orm_persistence.save_obj(
+C:\Users\Administrator\.venvs\hf-bgm\Lib\site-packages\sqlalchemy\orm\persistence.py:93: in save_obj
+    _emit_insert_statements(
+C:\Users\Administrator\.venvs\hf-bgm\Lib\site-packages\sqlalchemy\orm\persistence.py:1048: in _emit_insert_statements
+    result = connection.execute(
+C:\Users\Administrator\.venvs\hf-bgm\Lib\site-packages\sqlalchemy\engine\base.py:1418: in execute
+    return meth(
+C:\Users\Administrator\.venvs\hf-bgm\Lib\site-packages\sqlalchemy\sql\elements.py:515: in _execute_on_connection
+    return connection._execute_clauseelement(
+C:\Users\Administrator\.venvs\hf-bgm\Lib\site-packages\sqlalchemy\engine\base.py:1640: in _execute_clauseelement
+    ret = self._execute_context(
+C:\Users\Administrator\.venvs\hf-bgm\Lib\site-packages\sqlalchemy\engine\base.py:1821: in _execute_context
+    self._handle_dbapi_exception(
+C:\Users\Administrator\.venvs\hf-bgm\Lib\site-packages\sqlalchemy\engine\base.py:2355: in _handle_dbapi_exception
+    raise sqlalchemy_exception.with_traceback(exc_info[2]) from e
+C:\Users\Administrator\.venvs\hf-bgm\Lib\site-packages\sqlalchemy\engine\base.py:1815: in _execute_context
+    context = constructor(
+C:\Users\Administrator\.venvs\hf-bgm\Lib\site-packages\sqlalchemy\engine\default.py:1474: in _init_compiled
+    l_param: List[Any] = [
+C:\Users\Administrator\.venvs\hf-bgm\Lib\site-packages\sqlalchemy\engine\default.py:1476: in <listcomp>
+    flattened_processors[key](compiled_params[key])
+C:\Users\Administrator\.venvs\hf-bgm\Lib\site-packages\sqlalchemy\sql\sqltypes.py:2720: in process
+    return json_serializer(value)
+           ^^^^^^^^^^^^^^^^^^^^^^
+D:\ai\ComfyUI-aki-v1.7\python\Lib\json\__init__.py:231: in dumps
+    return _default_encoder.encode(obj)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\ai\ComfyUI-aki-v1.7\python\Lib\json\encoder.py:200: in encode
+    chunks = self.iterencode(o, _one_shot=True)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\ai\ComfyUI-aki-v1.7\python\Lib\json\encoder.py:258: in iterencode
+    return _iterencode(o, 0)
+           ^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <json.encoder.JSONEncoder object at 0x000001F38C33A310>
+o = UUID('11111111-1111-1111-1111-111111111111')
+
+    def default(self, o):
+        """Implement this method in a subclass such that it returns
+        a serializable object for ``o``, or calls the base implementation
+        (to raise a ``TypeError``).
+    
+        For example, to support arbitrary iterators, you could
+        implement default like this::
+    
+            def default(self, o):
+                try:
+                    iterable = iter(o)
+                except TypeError:
+                    pass
+                else:
+                    return list(iterable)
+                # Let the base class default method raise the TypeError
+                return super().default(o)
+    
+        """
+>       raise TypeError(f'Object of type {o.__class__.__name__} '
+                        f'is not JSON serializable')
+E       sqlalchemy.exc.StatementError: (builtins.TypeError) Object of type UUID is not JSON serializable
+E       [SQL: INSERT INTO crm_change_log (id, object_type, object_id, action, actor, actor_type, reason, operation_id, "before", "after", changes, org_id, site_id, created_at, created_by, updated_at, deleted_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)]
+E       [parameters: [{'created_at': datetime.datetime(2026, 12, 4, 15, 32, 20, 642677, tzinfo=datetime.timezone.utc), 'id': UUID('124e54d4-a813-4c85-ac93-59242b2d3f65'), ' ... (1051 characters truncated) ... onid', 'old': None, 'new': 'wx-unionid-0f9a2c7d4b6e'}], 'action': 'create', 'reason': None, 'site_id': None, 'operation_id': None, 'deleted_at': None}]]
+
+D:\ai\ComfyUI-aki-v1.7\python\Lib\json\encoder.py:180: StatementError
+___________ test_update_mobile_alone_leaves_no_trace_of_the_number ____________
+
+self = <sqlalchemy.engine.base.Connection object at 0x000001F393854950>
+dialect = <sqlalchemy.dialects.sqlite.pysqlite.SQLiteDialect_pysqlite object at 0x000001F3921E92D0>
+constructor = <bound method DefaultExecutionContext._init_compiled of <class 'sqlalchemy.dialects.sqlite.base.SQLiteExecutionContext'>>
+statement = <sqlalchemy.dialects.sqlite.base.SQLiteCompiler object at 0x000001F39226EA10>
+parameters = [{'action': 'create', 'actor': 'actor-001', 'actor_type': 'user', 'after': {'company_id': UUID('22222222-2222-2222-2222-222222222222'), 'email': None, 'member_identity': None, 'mobile': '13800138000', ...}, ...}]
+execution_options = immutabledict({'compiled_cache': <sqlalchemy.util._collections.LRUCache object at 0x000001F392261030>})
+args = (<sqlalchemy.dialects.sqlite.base.SQLiteCompiler object at 0x000001F39226EA10>, [{'action': 'create', 'actor': 'actor-...er_identity': None, 'mobile': '13800138000', ...}, ...}], <sqlalchemy.sql.dml.Insert object at 0x000001F39226E890>, [])
+kw = {'cache_hit': <CacheStats.CACHE_HIT: 0>}, yp = None
+conn = <sqlalchemy.pool.base._ConnectionFairy object at 0x000001F3947236B0>
+
+    def _execute_context(
+        self,
+        dialect: Dialect,
+        constructor: Callable[..., ExecutionContext],
+        statement: Union[str, Compiled],
+        parameters: Optional[_AnyMultiExecuteParams],
+        execution_options: _ExecuteOptions,
+        *args: Any,
+        **kw: Any,
+    ) -> CursorResult[Any]:
+        """Create an :class:`.ExecutionContext` and execute, returning
+        a :class:`_engine.CursorResult`."""
+    
+        if execution_options:
+            yp = execution_options.get("yield_per", None)
+            if yp:
+                execution_options = execution_options.union(
+                    {"stream_results": True, "max_row_buffer": yp}
+                )
+        try:
+            conn = self._dbapi_connection
+            if conn is None:
+                conn = self._revalidate_connection()
+    
+>           context = constructor(
+                dialect, self, conn, execution_options, *args, **kw
+            )
+
+C:\Users\Administrator\.venvs\hf-bgm\Lib\site-packages\sqlalchemy\engine\base.py:1815: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+C:\Users\Administrator\.venvs\hf-bgm\Lib\site-packages\sqlalchemy\engine\default.py:1474: in _init_compiled
+    l_param: List[Any] = [
+C:\Users\Administrator\.venvs\hf-bgm\Lib\site-packages\sqlalchemy\engine\default.py:1476: in <listcomp>
+    flattened_processors[key](compiled_params[key])
+C:\Users\Administrator\.venvs\hf-bgm\Lib\site-packages\sqlalchemy\sql\sqltypes.py:2720: in process
+    return json_serializer(value)
+           ^^^^^^^^^^^^^^^^^^^^^^
+D:\ai\ComfyUI-aki-v1.7\python\Lib\json\__init__.py:231: in dumps
+    return _default_encoder.encode(obj)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\ai\ComfyUI-aki-v1.7\python\Lib\json\encoder.py:200: in encode
+    chunks = self.iterencode(o, _one_shot=True)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\ai\ComfyUI-aki-v1.7\python\Lib\json\encoder.py:258: in iterencode
+    return _iterencode(o, 0)
+           ^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <json.encoder.JSONEncoder object at 0x000001F38C33A310>
+o = UUID('11111111-1111-1111-1111-111111111111')
+
+    def default(self, o):
+        """Implement this method in a subclass such that it returns
+        a serializable object for ``o``, or calls the base implementation
+        (to raise a ``TypeError``).
+    
+        For example, to support arbitrary iterators, you could
+        implement default like this::
+    
+            def default(self, o):
+                try:
+                    iterable = iter(o)
+                except TypeError:
+                    pass
+                else:
+                    return list(iterable)
+                # Let the base class default method raise the TypeError
+                return super().default(o)
+    
+        """
+>       raise TypeError(f'Object of type {o.__class__.__name__} '
+                        f'is not JSON serializable')
+E       TypeError: Object of type UUID is not JSON serializable
+
+D:\ai\ComfyUI-aki-v1.7\python\Lib\json\encoder.py:180: TypeError
+
+The above exception was the direct cause of the following exception:
+
+session = <sqlalchemy.orm.session.Session object at 0x000001F393857CD0>
+
+    def test_update_mobile_alone_leaves_no_trace_of_the_number(session):
+>       contact = create_contact(
+            session,
+            {
+                "org_id": ORG_ID,
+                "company_id": COMPANY_ID,
+                "name": "Wang Fang",
+                "mobile": MOBILE_OLD,
+            },
+            actor=ACTOR_ID,
+        )
+
+tests\test_ac1_plaintext.py:118: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+app\service.py:58: in create_contact
+    history.record_change(
+app\history.py:133: in record_change
+    session.flush()
+C:\Users\Administrator\.venvs\hf-bgm\Lib\site-packages\sqlalchemy\orm\session.py:4352: in flush
+    self._flush(objects)
+C:\Users\Administrator\.venvs\hf-bgm\Lib\site-packages\sqlalchemy\orm\session.py:4487: in _flush
+    with util.safe_reraise():
+C:\Users\Administrator\.venvs\hf-bgm\Lib\site-packages\sqlalchemy\util\langhelpers.py:146: in __exit__
+    raise exc_value.with_traceback(exc_tb)
+C:\Users\Administrator\.venvs\hf-bgm\Lib\site-packages\sqlalchemy\orm\session.py:4448: in _flush
+    flush_context.execute()
+C:\Users\Administrator\.venvs\hf-bgm\Lib\site-packages\sqlalchemy\orm\unitofwork.py:466: in execute
+    rec.execute(self)
+C:\Users\Administrator\.venvs\hf-bgm\Lib\site-packages\sqlalchemy\orm\unitofwork.py:642: in execute
+    util.preloaded.orm_persistence.save_obj(
+C:\Users\Administrator\.venvs\hf-bgm\Lib\site-packages\sqlalchemy\orm\persistence.py:93: in save_obj
+    _emit_insert_statements(
+C:\Users\Administrator\.venvs\hf-bgm\Lib\site-packages\sqlalchemy\orm\persistence.py:1048: in _emit_insert_statements
+    result = connection.execute(
+C:\Users\Administrator\.venvs\hf-bgm\Lib\site-packages\sqlalchemy\engine\base.py:1418: in execute
+    return meth(
+C:\Users\Administrator\.venvs\hf-bgm\Lib\site-packages\sqlalchemy\sql\elements.py:515: in _execute_on_connection
+    return connection._execute_clauseelement(
+C:\Users\Administrator\.venvs\hf-bgm\Lib\site-packages\sqlalchemy\engine\base.py:1640: in _execute_clauseelement
+    ret = self._execute_context(
+C:\Users\Administrator\.venvs\hf-bgm\Lib\site-packages\sqlalchemy\engine\base.py:1821: in _execute_context
+    self._handle_dbapi_exception(
+C:\Users\Administrator\.venvs\hf-bgm\Lib\site-packages\sqlalchemy\engine\base.py:2355: in _handle_dbapi_exception
+    raise sqlalchemy_exception.with_traceback(exc_info[2]) from e
+C:\Users\Administrator\.venvs\hf-bgm\Lib\site-packages\sqlalchemy\engine\base.py:1815: in _execute_context
+    context = constructor(
+C:\Users\Administrator\.venvs\hf-bgm\Lib\site-packages\sqlalchemy\engine\default.py:1474: in _init_compiled
+    l_param: List[Any] = [
+C:\Users\Administrator\.venvs\hf-bgm\Lib\site-packages\sqlalchemy\engine\default.py:1476: in <listcomp>
+    flattened_processors[key](compiled_params[key])
+C:\Users\Administrator\.venvs\hf-bgm\Lib\site-packages\sqlalchemy\sql\sqltypes.py:2720: in process
+    return json_serializer(value)
+           ^^^^^^^^^^^^^^^^^^^^^^
+D:\ai\ComfyUI-aki-v1.7\python\Lib\json\__init__.py:231: in dumps
+    return _default_encoder.encode(obj)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\ai\ComfyUI-aki-v1.7\python\Lib\json\encoder.py:200: in encode
+    chunks = self.iterencode(o, _one_shot=True)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\ai\ComfyUI-aki-v1.7\python\Lib\json\encoder.py:258: in iterencode
+    return _iterencode(o, 0)
+           ^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <json.encoder.JSONEncoder object at 0x000001F38C33A310>
+o = UUID('11111111-1111-1111-1111-111111111111')
+
+    def default(self, o):
+        """Implement this method in a subclass such that it returns
+        a serializable object for ``o``, or calls the base implementation
+        (to raise a ``TypeError``).
+    
+        For example, to support arbitrary iterators, you could
+        implement default like this::
+    
+            def default(self, o):
+                try:
+                    iterable = iter(o)
+                except TypeError:
+                    pass
+                else:
+                    return list(iterable)
+                # Let the base class default method raise the TypeError
+                return super().default(o)
+    
+        """
+>       raise TypeError(f'Object of type {o.__class__.__name__} '
+                        f'is not JSON serializable')
+E       sqlalchemy.exc.StatementError: (builtins.TypeError) Object of type UUID is not JSON serializable
+E       [SQL: INSERT INTO crm_change_log (id, object_type, object_id, action, actor, actor_type, reason, operation_id, "before", "after", changes, org_id, site_id, created_at, created_by, updated_at, deleted_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)]
+E       [parameters: [{'created_at': datetime.datetime(2026, 12, 4, 15, 32, 21, 934607, tzinfo=datetime.timezone.utc), 'id': UUID('5456da7b-c2ca-4beb-958c-486c1aa3dc6a'), ' ... (667 characters truncated) ... 'field': 'mobile', 'old': None, 'new': '13800138000'}], 'action': 'create', 'reason': None, 'site_id': None, 'operation_id': None, 'deleted_at': None}]]
+
+D:\ai\ComfyUI-aki-v1.7\python\Lib\json\encoder.py:180: StatementError
+___________ test_every_stored_snapshot_only_names_registered_fields ___________
+
+self = <sqlalchemy.engine.base.Connection object at 0x000001F39413E9D0>
+dialect = <sqlalchemy.dialects.sqlite.pysqlite.SQLiteDialect_pysqlite object at 0x000001F3921E92D0>
+constructor = <bound method DefaultExecutionContext._init_compiled of <class 'sqlalchemy.dialects.sqlite.base.SQLiteExecutionContext'>>
+statement = <sqlalchemy.dialects.sqlite.base.SQLiteCompiler object at 0x000001F39226EA10>
+parameters = [{'action': 'create', 'actor': 'actor-001', 'actor_type': 'user', 'after': {'company_id': UUID('22222222-2222-2222-2222-222222222222'), 'email': 'zhang.wei@example.com', 'member_identity': 'member', 'mobile': '13800138000', ...}, ...}]
+execution_options = immutabledict({'compiled_cache': <sqlalchemy.util._collections.LRUCache object at 0x000001F392261030>})
+args = (<sqlalchemy.dialects.sqlite.base.SQLiteCompiler object at 0x000001F39226EA10>, [{'action': 'create', 'actor': 'actor-...dentity': 'member', 'mobile': '13800138000', ...}, ...}], <sqlalchemy.sql.dml.Insert object at 0x000001F39226E890>, [])
+kw = {'cache_hit': <CacheStats.CACHE_HIT: 0>}, yp = None
+conn = <sqlalchemy.pool.base._ConnectionFairy object at 0x000001F393D16510>
+
+    def _execute_context(
+        self,
+        dialect: Dialect,
+        constructor: Callable[..., ExecutionContext],
+        statement: Union[str, Compiled],
+        parameters: Optional[_AnyMultiExecuteParams],
+        execution_options: _ExecuteOptions,
+        *args: Any,
+        **kw: Any,
+    ) -> CursorResult[Any]:
+        """Create an :class:`.ExecutionContext` and execute, returning
+        a :class:`_engine.CursorResult`."""
+    
+        if execution_options:
+            yp = execution_options.get("yield_per", None)
+            if yp:
+                execution_options = execution_options.union(
+                    {"stream_results": True, "max_row_buffer": yp}
+                )
+        try:
+            conn = self._dbapi_connection
+            if conn is None:
+                conn = self._revalidate_connection()
+    
+>           context = constructor(
+                dialect, self, conn, execution_options, *args, **kw
+            )
+
+C:\Users\Administrator\.venvs\hf-bgm\Lib\site-packages\sqlalchemy\engine\base.py:1815: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+C:\Users\Administrator\.venvs\hf-bgm\Lib\site-packages\sqlalchemy\engine\default.py:1474: in _init_compiled
+    l_param: List[Any] = [
+C:\Users\Administrator\.venvs\hf-bgm\Lib\site-packages\sqlalchemy\engine\default.py:1476: in <listcomp>
+    flattened_processors[key](compiled_params[key])
+C:\Users\Administrator\.venvs\hf-bgm\Lib\site-packages\sqlalchemy\sql\sqltypes.py:2720: in process
+    return json_serializer(value)
+           ^^^^^^^^^^^^^^^^^^^^^^
+D:\ai\ComfyUI-aki-v1.7\python\Lib\json\__init__.py:231: in dumps
+    return _default_encoder.encode(obj)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\ai\ComfyUI-aki-v1.7\python\Lib\json\encoder.py:200: in encode
+    chunks = self.iterencode(o, _one_shot=True)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\ai\ComfyUI-aki-v1.7\python\Lib\json\encoder.py:258: in iterencode
+    return _iterencode(o, 0)
+           ^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <json.encoder.JSONEncoder object at 0x000001F38C33A310>
+o = UUID('11111111-1111-1111-1111-111111111111')
+
+    def default(self, o):
+        """Implement this method in a subclass such that it returns
+        a serializable object for ``o``, or calls the base implementation
+        (to raise a ``TypeError``).
+    
+        For example, to support arbitrary iterators, you could
+        implement default like this::
+    
+            def default(self, o):
+                try:
+                    iterable = iter(o)
+                except TypeError:
+                    pass
+                else:
+                    return list(iterable)
+                # Let the base class default method raise the TypeError
+                return super().default(o)
+    
+        """
+>       raise TypeError(f'Object of type {o.__class__.__name__} '
+                        f'is not JSON serializable')
+E       TypeError: Object of type UUID is not JSON serializable
+
+D:\ai\ComfyUI-aki-v1.7\python\Lib\json\encoder.py:180: TypeError
+
+The above exception was the direct cause of the following exception:
+
+session = <sqlalchemy.orm.session.Session object at 0x000001F39413C790>
+
+    def test_every_stored_snapshot_only_names_registered_fields(session):
+>       contact = seed_contact_with_history(session)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_ac1_plaintext.py:137: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\test_ac1_plaintext.py:51: in seed_contact_with_history
+    contact = create_contact(
+app\service.py:58: in create_contact
+    history.record_change(
+app\history.py:133: in record_change
+    session.flush()
+C:\Users\Administrator\.venvs\hf-bgm\Lib\site-packages\sqlalchemy\orm\session.py:4352: in flush
+    self._flush(objects)
+C:\Users\Administrator\.venvs\hf-bgm\Lib\site-packages\sqlalchemy\orm\session.py:4487: in _flush
+    with util.safe_reraise():
+C:\Users\Administrator\.venvs\hf-bgm\Lib\site-packages\sqlalchemy\util\langhelpers.py:146: in __exit__
+    raise exc_value.with_traceback(exc_tb)
+C:\Users\Administrator\.venvs\hf-bgm\Lib\site-packages\sqlalchemy\orm\session.py:4448: in _flush
+    flush_context.execute()
+C:\Users\Administrator\.venvs\hf-bgm\Lib\site-packages\sqlalchemy\orm\unitofwork.py:466: in execute
+    rec.execute(self)
+C:\Users\Administrator\.venvs\hf-bgm\Lib\site-packages\sqlalchemy\orm\unitofwork.py:642: in execute
+    util.preloaded.orm_persistence.save_obj(
+C:\Users\Administrator\.venvs\hf-bgm\Lib\site-packages\sqlalchemy\orm\persistence.py:93: in save_obj
+    _emit_insert_statements(
+C:\Users\Administrator\.venvs\hf-bgm\Lib\site-packages\sqlalchemy\orm\persistence.py:1048: in _emit_insert_statements
+    result = connection.execute(
+C:\Users\Administrator\.venvs\hf-bgm\Lib\site-packages\sqlalchemy\engine\base.py:1418: in execute
+    return meth(
+C:\Users\Administrator\.venvs\hf-bgm\Lib\site-packages\sqlalchemy\sql\elements.py:515: in _execute_on_connection
+    return connection._execute_clauseelement(
+C:\Users\Administrator\.venvs\hf-bgm\Lib\site-packages\sqlalchemy\engine\base.py:1640: in _execute_clauseelement
+    ret = self._execute_context(
+C:\Users\Administrator\.venvs\hf-bgm\Lib\site-packages\sqlalchemy\engine\base.py:1821: in _execute_context
+    self._handle_dbapi_exception(
+C:\Users\Administrator\.venvs\hf-bgm\Lib\site-packages\sqlalchemy\engine\base.py:2355: in _handle_dbapi_exception
+    raise sqlalchemy_exception.with_traceback(exc_info[2]) from e
+C:\Users\Administrator\.venvs\hf-bgm\Lib\site-packages\sqlalchemy\engine\base.py:1815: in _execute_context
+    context = constructor(
+C:\Users\Administrator\.venvs\hf-bgm\Lib\site-packages\sqlalchemy\engine\default.py:1474: in _init_compiled
+    l_param: List[Any] = [
+C:\Users\Administrator\.venvs\hf-bgm\Lib\site-packages\sqlalchemy\engine\default.py:1476: in <listcomp>
+    flattened_processors[key](compiled_params[key])
+C:\Users\Administrator\.venvs\hf-bgm\Lib\site-packages\sqlalchemy\sql\sqltypes.py:2720: in process
+    return json_serializer(value)
+           ^^^^^^^^^^^^^^^^^^^^^^
+D:\ai\ComfyUI-aki-v1.7\python\Lib\json\__init__.py:231: in dumps
+    return _default_encoder.encode(obj)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\ai\ComfyUI-aki-v1.7\python\Lib\json\encoder.py:200: in encode
+    chunks = self.iterencode(o, _one_shot=True)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\ai\ComfyUI-aki-v1.7\python\Lib\json\encoder.py:258: in iterencode
+    return _iterencode(o, 0)
+           ^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <json.encoder.JSONEncoder object at 0x000001F38C33A310>
+o = UUID('11111111-1111-1111-1111-111111111111')
+
+    def default(self, o):
+        """Implement this method in a subclass such that it returns
+        a serializable object for ``o``, or calls the base implementation
+        (to raise a ``TypeError``).
+    
+        For example, to support arbitrary iterators, you could
+        implement default like this::
+    
+            def default(self, o):
+                try:
+                    iterable = iter(o)
+                except TypeError:
+                    pass
+                else:
+                    return list(iterable)
+                # Let the base class default method raise the TypeError
+                return super().default(o)
+    
+        """
+>       raise TypeError(f'Object of type {o.__class__.__name__} '
+                        f'is not JSON serializable')
+E       sqlalchemy.exc.StatementError: (builtins.TypeError) Object of type UUID is not JSON serializable
+E       [SQL: INSERT INTO crm_change_log (id, object_type, object_id, action, actor, actor_type, reason, operation_id, "before", "after", changes, org_id, site_id, created_at, created_by, updated_at, deleted_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)]
+E       [parameters: [{'created_at': datetime.datetime(2026, 12, 4, 15, 32, 23, 531836, tzinfo=datetime.timezone.utc), 'id': UUID('2fbc1767-4bd4-46be-ae39-00c648e9a01d'), ' ... (1051 characters truncated) ... onid', 'old': None, 'new': 'wx-unionid-0f9a2c7d4b6e'}], 'action': 'create', 'reason': None, 'site_id': None, 'operation_id': None, 'deleted_at': None}]]
+
+D:\ai\ComfyUI-aki-v1.7\python\Lib\json\encoder.py:180: StatementError
+___________________ test_unionid_is_digest_only_in_history ____________________
+
+self = <sqlalchemy.engine.base.Connection object at 0x000001F3945A6590>
+dialect = <sqlalchemy.dialects.sqlite.pysqlite.SQLiteDialect_pysqlite object at 0x000001F3921E92D0>
+constructor = <bound method DefaultExecutionContext._init_compiled of <class 'sqlalchemy.dialects.sqlite.base.SQLiteExecutionContext'>>
+statement = <sqlalchemy.dialects.sqlite.base.SQLiteCompiler object at 0x000001F39226EA10>
+parameters = [{'action': 'create', 'actor': 'actor-001', 'actor_type': 'user', 'after': {'company_id': UUID('22222222-2222-2222-2222-222222222222'), 'email': 'zhang.wei@example.com', 'member_identity': 'member', 'mobile': '13800138000', ...}, ...}]
+execution_options = immutabledict({'compiled_cache': <sqlalchemy.util._collections.LRUCache object at 0x000001F392261030>})
+args = (<sqlalchemy.dialects.sqlite.base.SQLiteCompiler object at 0x000001F39226EA10>, [{'action': 'create', 'actor': 'actor-...dentity': 'member', 'mobile': '13800138000', ...}, ...}], <sqlalchemy.sql.dml.Insert object at 0x000001F39226E890>, [])
+kw = {'cache_hit': <CacheStats.CACHE_HIT: 0>}, yp = None
+conn = <sqlalchemy.pool.base._ConnectionFairy object at 0x000001F3946F7EF0>
+
+    def _execute_context(
+        self,
+        dialect: Dialect,
+        constructor: Callable[..., ExecutionContext],
+        statement: Union[str, Compiled],
+        parameters: Optional[_AnyMultiExecuteParams],
+        execution_options: _ExecuteOptions,
+        *args: Any,
+        **kw: Any,
+    ) -> CursorResult[Any]:
+        """Create an :class:`.ExecutionContext` and execute, returning
+        a :class:`_engine.CursorResult`."""
+    
+        if execution_options:
+            yp = execution_options.get("yield_per", None)
+            if yp:
+                execution_options = execution_options.union(
+                    {"stream_results": True, "max_row_buffer": yp}
+                )
+        try:
+            conn = self._dbapi_connection
+            if conn is None:
+                conn = self._revalidate_connection()
+    
+>           context = constructor(
+                dialect, self, conn, execution_options, *args, **kw
+            )
+
+C:\Users\Administrator\.venvs\hf-bgm\Lib\site-packages\sqlalchemy\engine\base.py:1815: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+C:\Users\Administrator\.venvs\hf-bgm\Lib\site-packages\sqlalchemy\engine\default.py:1474: in _init_compiled
+    l_param: List[Any] = [
+C:\Users\Administrator\.venvs\hf-bgm\Lib\site-packages\sqlalchemy\engine\default.py:1476: in <listcomp>
+    flattened_processors[key](compiled_params[key])
+C:\Users\Administrator\.venvs\hf-bgm\Lib\site-packages\sqlalchemy\sql\sqltypes.py:2720: in process
+    return json_serializer(value)
+           ^^^^^^^^^^^^^^^^^^^^^^
+D:\ai\ComfyUI-aki-v1.7\python\Lib\json\__init__.py:231: in dumps
+    return _default_encoder.encode(obj)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\ai\ComfyUI-aki-v1.7\python\Lib\json\encoder.py:200: in encode
+    chunks = self.iterencode(o, _one_shot=True)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\ai\ComfyUI-aki-v1.7\python\Lib\json\encoder.py:258: in iterencode
+    return _iterencode(o, 0)
+           ^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <json.encoder.JSONEncoder object at 0x000001F38C33A310>
+o = UUID('11111111-1111-1111-1111-111111111111')
+
+    def default(self, o):
+        """Implement this method in a subclass such that it returns
+        a serializable object for ``o``, or calls the base implementation
+        (to raise a ``TypeError``).
+    
+        For example, to support arbitrary iterators, you could
+        implement default like this::
+    
+            def default(self, o):
+                try:
+                    iterable = iter(o)
+                except TypeError:
+                    pass
+                else:
+                    return list(iterable)
+                # Let the base class default method raise the TypeError
+                return super().default(o)
+    
+        """
+>       raise TypeError(f'Object of type {o.__class__.__name__} '
+                        f'is not JSON serializable')
+E       TypeError: Object of type UUID is not JSON serializable
+
+D:\ai\ComfyUI-aki-v1.7\python\Lib\json\encoder.py:180: TypeError
+
+The above exception was the direct cause of the following exception:
+
+session = <sqlalchemy.orm.session.Session object at 0x000001F3945A59D0>
+
+    def test_unionid_is_digest_only_in_history(session):
+>       contact = seed_contact_with_history(session)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_ac1_plaintext.py:146: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\test_ac1_plaintext.py:51: in seed_contact_with_history
+    contact = create_contact(
+app\service.py:58: in create_contact
+    history.record_change(
+app\history.py:133: in record_change
+    session.flush()
+C:\Users\Administrator\.venvs\hf-bgm\Lib\site-packages\sqlalchemy\orm\session.py:4352: in flush
+    self._flush(objects)
+C:\Users\Administrator\.venvs\hf-bgm\Lib\site-packages\sqlalchemy\orm\session.py:4487: in _flush
+    with util.safe_reraise():
+C:\Users\Administrator\.venvs\hf-bgm\Lib\site-packages\sqlalchemy\util\langhelpers.py:146: in __exit__
+    raise exc_value.with_traceback(exc_tb)
+C:\Users\Administrator\.venvs\hf-bgm\Lib\site-packages\sqlalchemy\orm\session.py:4448: in _flush
+    flush_context.execute()
+C:\Users\Administrator\.venvs\hf-bgm\Lib\site-packages\sqlalchemy\orm\unitofwork.py:466: in execute
+    rec.execute(self)
+C:\Users\Administrator\.venvs\hf-bgm\Lib\site-packages\sqlalchemy\orm\unitofwork.py:642: in execute
+    util.preloaded.orm_persistence.save_obj(
+C:\Users\Administrator\.venvs\hf-bgm\Lib\site-packages\sqlalchemy\orm\persistence.py:93: in save_obj
+    _emit_insert_statements(
+C:\Users\Administrator\.venvs\hf-bgm\Lib\site-packages\sqlalchemy\orm\persistence.py:1048: in _emit_insert_statements
+    result = connection.execute(
+C:\Users\Administrator\.venvs\hf-bgm\Lib\site-packages\sqlalchemy\engine\base.py:1418: in execute
+    return meth(
+C:\Users\Administrator\.venvs\hf-bgm\Lib\site-packages\sqlalchemy\sql\elements.py:515: in _execute_on_connection
+    return connection._execute_clauseelement(
+C:\Users\Administrator\.venvs\hf-bgm\Lib\site-packages\sqlalchemy\engine\base.py:1640: in _execute_clauseelement
+    ret = self._execute_context(
+C:\Users\Administrator\.venvs\hf-bgm\Lib\site-packages\sqlalchemy\engine\base.py:1821: in _execute_context
+    self._handle_dbapi_exception(
+C:\Users\Administrator\.venvs\hf-bgm\Lib\site-packages\sqlalchemy\engine\base.py:2355: in _handle_dbapi_exception
+    raise sqlalchemy_exception.with_traceback(exc_info[2]) from e
+C:\Users\Administrator\.venvs\hf-bgm\Lib\site-packages\sqlalchemy\engine\base.py:1815: in _execute_context
+    context = constructor(
+C:\Users\Administrator\.venvs\hf-bgm\Lib\site-packages\sqlalchemy\engine\default.py:1474: in _init_compiled
+    l_param: List[Any] = [
+C:\Users\Administrator\.venvs\hf-bgm\Lib\site-packages\sqlalchemy\engine\default.py:1476: in <listcomp>
+    flattened_processors[key](compiled_params[key])
+C:\Users\Administrator\.venvs\hf-bgm\Lib\site-packages\sqlalchemy\sql\sqltypes.py:2720: in process
+    return json_serializer(value)
+           ^^^^^^^^^^^^^^^^^^^^^^
+D:\ai\ComfyUI-aki-v1.7\python\Lib\json\__init__.py:231: in dumps
+    return _default_encoder.encode(obj)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\ai\ComfyUI-aki-v1.7\python\Lib\json\encoder.py:200: in encode
+    chunks = self.iterencode(o, _one_shot=True)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\ai\ComfyUI-aki-v1.7\python\Lib\json\encoder.py:258: in iterencode
+    return _iterencode(o, 0)
+           ^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <json.encoder.JSONEncoder object at 0x000001F38C33A310>
+o = UUID('11111111-1111-1111-1111-111111111111')
+
+    def default(self, o):
+        """Implement this method in a subclass such that it returns
+        a serializable object for ``o``, or calls the base implementation
+        (to raise a ``TypeError``).
+    
+        For example, to support arbitrary iterators, you could
+        implement default like this::
+    
+            def default(self, o):
+                try:
+                    iterable = iter(o)
+                except TypeError:
+                    pass
+                else:
+                    return list(iterable)
+                # Let the base class default method raise the TypeError
+                return super().default(o)
+    
+        """
+>       raise TypeError(f'Object of type {o.__class__.__name__} '
+                        f'is not JSON serializable')
+E       sqlalchemy.exc.StatementError: (builtins.TypeError) Object of type UUID is not JSON serializable
+E       [SQL: INSERT INTO crm_change_log (id, object_type, object_id, action, actor, actor_type, reason, operation_id, "before", "after", changes, org_id, site_id, created_at, created_by, updated_at, deleted_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)]
+E       [parameters: [{'created_at': datetime.datetime(2026, 12, 4, 15, 32, 24, 775914, tzinfo=datetime.timezone.utc), 'id': UUID('49516517-7f78-4b48-a3b3-e1d725a249c5'), ' ... (1051 characters truncated) ... onid', 'old': None, 'new': 'wx-unionid-0f9a2c7d4b6e'}], 'action': 'create', 'reason': None, 'site_id': None, 'operation_id': None, 'deleted_at': None}]]
+
+D:\ai\ComfyUI-aki-v1.7\python\Lib\json\encoder.py:180: StatementError
+___________________ test_api_response_carries_no_plaintext ____________________
+
+self = <sqlalchemy.engine.base.Connection object at 0x000001F393D879D0>
+dialect = <sqlalchemy.dialects.sqlite.pysqlite.SQLiteDialect_pysqlite object at 0x000001F3921E92D0>
+constructor = <bound method DefaultExecutionContext._init_compiled of <class 'sqlalchemy.dialects.sqlite.base.SQLiteExecutionContext'>>
+statement = <sqlalchemy.dialects.sqlite.base.SQLiteCompiler object at 0x000001F39226EA10>
+parameters = [{'action': 'create', 'actor': 'actor-001', 'actor_type': 'user', 'after': {'company_id': UUID('22222222-2222-2222-2222-222222222222'), 'email': 'zhang.wei@example.com', 'member_identity': 'member', 'mobile': '13800138000', ...}, ...}]
+execution_options = immutabledict({'compiled_cache': <sqlalchemy.util._collections.LRUCache object at 0x000001F392261030>})
+args = (<sqlalchemy.dialects.sqlite.base.SQLiteCompiler object at 0x000001F39226EA10>, [{'action': 'create', 'actor': 'actor-...dentity': 'member', 'mobile': '13800138000', ...}, ...}], <sqlalchemy.sql.dml.Insert object at 0x000001F39226E890>, [])
+kw = {'cache_hit': <CacheStats.CACHE_HIT: 0>}, yp = None
+conn = <sqlalchemy.pool.base._ConnectionFairy object at 0x000001F392252690>
+
+    def _execute_context(
+        self,
+        dialect: Dialect,
+        constructor: Callable[..., ExecutionContext],
+        statement: Union[str, Compiled],
+        parameters: Optional[_AnyMultiExecuteParams],
+        execution_options: _ExecuteOptions,
+        *args: Any,
+        **kw: Any,
+    ) -> CursorResult[Any]:
+        """Create an :class:`.ExecutionContext` and execute, returning
+        a :class:`_engine.CursorResult`."""
+    
+        if execution_options:
+            yp = execution_options.get("yield_per", None)
+            if yp:
+                execution_options = execution_options.union(
+                    {"stream_results": True, "max_row_buffer": yp}
+                )
+        try:
+            conn = self._dbapi_connection
+            if conn is None:
+                conn = self._revalidate_connection()
+    
+>           context = constructor(
+                dialect, self, conn, execution_options, *args, **kw
+            )
+
+C:\Users\Administrator\.venvs\hf-bgm\Lib\site-packages\sqlalchemy\engine\base.py:1815: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+C:\Users\Administrator\.venvs\hf-bgm\Lib\site-packages\sqlalchemy\engine\default.py:1474: in _init_compiled
+    l_param: List[Any] = [
+C:\Users\Administrator\.venvs\hf-bgm\Lib\site-packages\sqlalchemy\engine\default.py:1476: in <listcomp>
+    flattened_processors[key](compiled_params[key])
+C:\Users\Administrator\.venvs\hf-bgm\Lib\site-packages\sqlalchemy\sql\sqltypes.py:2720: in process
+    return json_serializer(value)
+           ^^^^^^^^^^^^^^^^^^^^^^
+D:\ai\ComfyUI-aki-v1.7\python\Lib\json\__init__.py:231: in dumps
+    return _default_encoder.encode(obj)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\ai\ComfyUI-aki-v1.7\python\Lib\json\encoder.py:200: in encode
+    chunks = self.iterencode(o, _one_shot=True)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\ai\ComfyUI-aki-v1.7\python\Lib\json\encoder.py:258: in iterencode
+    return _iterencode(o, 0)
+           ^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <json.encoder.JSONEncoder object at 0x000001F38C33A310>
+o = UUID('11111111-1111-1111-1111-111111111111')
+
+    def default(self, o):
+        """Implement this method in a subclass such that it returns
+        a serializable object for ``o``, or calls the base implementation
+        (to raise a ``TypeError``).
+    
+        For example, to support arbitrary iterators, you could
+        implement default like this::
+    
+            def default(self, o):
+                try:
+                    iterable = iter(o)
+                except TypeError:
+                    pass
+                else:
+                    return list(iterable)
+                # Let the base class default method raise the TypeError
+                return super().default(o)
+    
+        """
+>       raise TypeError(f'Object of type {o.__class__.__name__} '
+                        f'is not JSON serializable')
+E       TypeError: Object of type UUID is not JSON serializable
+
+D:\ai\ComfyUI-aki-v1.7\python\Lib\json\encoder.py:180: TypeError
+
+The above exception was the direct cause of the following exception:
+
+client = <starlette.testclient.TestClient object at 0x000001F393FA3150>
+session = <sqlalchemy.orm.session.Session object at 0x000001F393FA3B10>
+auth_headers = {'X-Actor-Id': 'actor-001', 'X-Actor-Permissions': 'crm.contact.read', 'X-Org-Id': '11111111-1111-1111-1111-111111111111'}
+
+    def test_api_response_carries_no_plaintext(client, session, auth_headers):
+>       contact = seed_contact_with_history(session)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_ac1_plaintext.py:161: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\test_ac1_plaintext.py:51: in seed_contact_with_history
+    contact = create_contact(
+app\service.py:58: in create_contact
+    history.record_change(
+app\history.py:133: in record_change
+    session.flush()
+C:\Users\Administrator\.venvs\hf-bgm\Lib\site-packages\sqlalchemy\orm\session.py:4352: in flush
+    self._flush(objects)
+C:\Users\Administrator\.venvs\hf-bgm\Lib\site-packages\sqlalchemy\orm\session.py:4487: in _flush
+    with util.safe_reraise():
+C:\Users\Administrator\.venvs\hf-bgm\Lib\site-packages\sqlalchemy\util\langhelpers.py:146: in __exit__
+    raise exc_value.with_traceback(exc_tb)
+C:\Users\Administrator\.venvs\hf-bgm\Lib\site-packages\sqlalchemy\orm\session.py:4448: in _flush
+    flush_context.execute()
+C:\Users\Administrator\.venvs\hf-bgm\Lib\site-packages\sqlalchemy\orm\unitofwork.py:466: in execute
+    rec.execute(self)
+C:\Users\Administrator\.venvs\hf-bgm\Lib\site-packages\sqlalchemy\orm\unitofwork.py:642: in execute
+    util.preloaded.orm_persistence.save_obj(
+C:\Users\Administrator\.venvs\hf-bgm\Lib\site-packages\sqlalchemy\orm\persistence.py:93: in save_obj
+    _emit_insert_statements(
+C:\Users\Administrator\.venvs\hf-bgm\Lib\site-packages\sqlalchemy\orm\persistence.py:1048: in _emit_insert_statements
+    result = connection.execute(
+C:\Users\Administrator\.venvs\hf-bgm\Lib\site-packages\sqlalchemy\engine\base.py:1418: in execute
+    return meth(
+C:\Users\Administrator\.venvs\hf-bgm\Lib\site-packages\sqlalchemy\sql\elements.py:515: in _execute_on_connection
+    return connection._execute_clauseelement(
+C:\Users\Administrator\.venvs\hf-bgm\Lib\site-packages\sqlalchemy\engine\base.py:1640: in _execute_clauseelement
+    ret = self._execute_context(
+C:\Users\Administrator\.venvs\hf-bgm\Lib\site-packages\sqlalchemy\engine\base.py:1821: in _execute_context
+    self._handle_dbapi_exception(
+C:\Users\Administrator\.venvs\hf-bgm\Lib\site-packages\sqlalchemy\engine\base.py:2355: in _handle_dbapi_exception
+    raise sqlalchemy_exception.with_traceback(exc_info[2]) from e
+C:\Users\Administrator\.venvs\hf-bgm\Lib\site-packages\sqlalchemy\engine\base.py:1815: in _execute_context
+    context = constructor(
+C:\Users\Administrator\.venvs\hf-bgm\Lib\site-packages\sqlalchemy\engine\default.py:1474: in _init_compiled
+    l_param: List[Any] = [
+C:\Users\Administrator\.venvs\hf-bgm\Lib\site-packages\sqlalchemy\engine\default.py:1476: in <listcomp>
+    flattened_processors[key](compiled_params[key])
+C:\Users\Administrator\.venvs\hf-bgm\Lib\site-packages\sqlalchemy\sql\sqltypes.py:2720: in process
+    return json_serializer(value)
+           ^^^^^^^^^^^^^^^^^^^^^^
+D:\ai\ComfyUI-aki-v1.7\python\Lib\json\__init__.py:231: in dumps
+    return _default_encoder.encode(obj)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\ai\ComfyUI-aki-v1.7\python\Lib\json\encoder.py:200: in encode
+    chunks = self.iterencode(o, _one_shot=True)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\ai\ComfyUI-aki-v1.7\python\Lib\json\encoder.py:258: in iterencode
+    return _iterencode(o, 0)
+           ^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <json.encoder.JSONEncoder object at 0x000001F38C33A310>
+o = UUID('11111111-1111-1111-1111-111111111111')
+
+    def default(self, o):
+        """Implement this method in a subclass such that it returns
+        a serializable object for ``o``, or calls the base implementation
+        (to raise a ``TypeError``).
+    
+        For example, to support arbitrary iterators, you could
+        implement default like this::
+    
+            def default(self, o):
+                try:
+                    iterable = iter(o)
+                except TypeError:
+                    pass
+                else:
+                    return list(iterable)
+                # Let the base class default method raise the TypeError
+                return super().default(o)
+    
+        """
+>       raise TypeError(f'Object of type {o.__class__.__name__} '
+                        f'is not JSON serializable')
+E       sqlalchemy.exc.StatementError: (builtins.TypeError) Object of type UUID is not JSON serializable
+E       [SQL: INSERT INTO crm_change_log (id, object_type, object_id, action, actor, actor_type, reason, operation_id, "before", "after", changes, org_id, site_id, created_at, created_by, updated_at, deleted_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)]
+E       [parameters: [{'created_at': datetime.datetime(2026, 12, 4, 15, 32, 26, 189267, tzinfo=datetime.timezone.utc), 'id': UUID('a2948b2b-861e-4fc8-a438-df01167806fd'), ' ... (1051 characters truncated) ... onid', 'old': None, 'new': 'wx-unionid-0f9a2c7d4b6e'}], 'action': 'create', 'reason': None, 'site_id': None, 'operation_id': None, 'deleted_at': None}]]
+
+D:\ai\ComfyUI-aki-v1.7\python\Lib\json\encoder.py:180: StatementError
+============================== warnings summary ===============================
+C:\Users\Administrator\.venvs\hf-bgm\Lib\site-packages\starlette\testclient.py:40
+  C:\Users\Administrator\.venvs\hf-bgm\Lib\site-packages\starlette\testclient.py:40: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    _PortalFactoryType = typing.Callable[[], typing.ContextManager[anyio.abc.BlockingPortal]]
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_ac1_plaintext.py::test_mobile_change_stores_masked_old_and_new_with_digests
+FAILED tests/test_ac1_plaintext.py::test_full_table_scan_finds_no_plaintext
+FAILED tests/test_ac1_plaintext.py::test_update_mobile_alone_leaves_no_trace_of_the_number
+FAILED tests/test_ac1_plaintext.py::test_every_stored_snapshot_only_names_registered_fields
+FAILED tests/test_ac1_plaintext.py::test_unionid_is_digest_only_in_history - ...
+FAILED tests/test_ac1_plaintext.py::test_api_response_carries_no_plaintext - ...
+6 failed, 1 skipped, 1 warning in 10.93s
