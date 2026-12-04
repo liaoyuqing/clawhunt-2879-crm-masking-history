@@ -79,8 +79,8 @@ fails before the server binds a port.
 
     python -m pytest -v
 
-81 passed, 1 skipped on SQLite (the skipped one asks PostgreSQL to render a
-whole row as text). Against PostgreSQL 16 the same suite reports 82 passed.
+83 passed, 1 skipped on SQLite (the skipped one asks PostgreSQL to render a
+whole row as text). Against PostgreSQL 16 the same suite reports 84 passed.
 Exit code 0 in both cases.
 
 To run it against PostgreSQL 16:

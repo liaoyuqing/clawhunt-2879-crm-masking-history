@@ -48,6 +48,21 @@ def normalize_object_id(value) -> uuid.UUID:
         raise HistoryError("object_id must be a UUID") from exc
 
 
+def _looks_like_contact_value(actor_id: str) -> bool:
+    """True when an actor id carries a phone number or an e-mail address."""
+    text = actor_id.strip()
+    if "@" in text:
+        return True
+    body = text
+    for separator in ("+", "-", " ", "(", ")"):
+        body = body.replace(separator, "")
+    if not body.isdigit():
+        return False
+    if len(body) == 13 and body.startswith("86"):
+        body = body[2:]
+    return 7 <= len(body) <= 11
+
+
 def normalize_actor(actor) -> tuple:
     """Return (actor id, actor type) from a string or a mapping."""
     if isinstance(actor, dict):
@@ -60,6 +75,8 @@ def normalize_actor(actor) -> tuple:
         raise HistoryError("actor is required")
     if actor_type not in SUPPORTED_ACTOR_TYPES:
         raise HistoryError("unsupported actor type: " + str(actor_type))
+    if _looks_like_contact_value(str(actor_id)):
+        raise HistoryError("actor id must not be a contact value")
     return str(actor_id), str(actor_type)
 
 

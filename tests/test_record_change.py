@@ -103,6 +103,33 @@ def test_blank_actor_is_rejected(session, make_contact):
         )
 
 
+def test_phone_number_is_rejected_as_actor(session, make_contact):
+    contact = make_contact()
+    for actor_id in ("13800138000", "+86 138-0013-8000"):
+        with pytest.raises(history.HistoryError) as caught:
+            history.record_change(
+                session, "crm_contact", contact.id, "update", {}, {}, actor_id
+            )
+        assert "must not be a contact value" in str(caught.value)
+    assert history_rows(session) == []
+
+
+def test_email_address_is_rejected_as_actor(session, make_contact):
+    contact = make_contact()
+    with pytest.raises(history.HistoryError) as caught:
+        history.record_change(
+            session,
+            "crm_contact",
+            contact.id,
+            "update",
+            {},
+            {},
+            "li.ming@example.com",
+        )
+    assert "must not be a contact value" in str(caught.value)
+    assert history_rows(session) == []
+
+
 def test_org_id_is_taken_from_the_snapshot(session, make_contact):
     contact = make_contact()
     row = history.record_change(
