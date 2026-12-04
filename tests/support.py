@@ -5,7 +5,7 @@ from __future__ import annotations
 import uuid
 
 TEST_HMAC_KEY = "ticket-2879-test-only-digest-key"
-TEST_HMAC_KEY_ALT = "ticket-2879-second-digest-key"
+TEST_HMAC_KEY_ALT = "ticket-2879-second-digest-key-2026"
 
 ORG_ID = uuid.UUID("11111111-1111-1111-1111-111111111111")
 COMPANY_ID = uuid.UUID("22222222-2222-2222-2222-222222222222")

@@ -56,7 +56,7 @@ def test_blank_key_is_rejected():
 
 def test_short_key_is_rejected():
     with pytest.raises(config.MissingHistoryKeyError):
-        config.load_settings({ENV_NAME: "too-short"})
+        config.load_settings({ENV_NAME: "x" * 31})
 
 
 def test_settings_without_key_is_rejected():

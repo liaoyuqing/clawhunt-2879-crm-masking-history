@@ -15,6 +15,7 @@ number can still be recognised later without the number itself being kept.
 | The shared writer | app/history.py |
 | Contact writes | app/service.py |
 | The four service events | app/events.py |
+| Negative-control plugins | tests/mutation/ |
 | Permission stub | app/iam.py |
 | HTTP endpoint | app/api.py |
 | Application factory | app/main.py |
@@ -25,6 +26,19 @@ title, mobile, email, member_identity, wechat_bind_status, wechat_unionid.
 
 Sensitive among them (SENSITIVE_FIELDS): mobile, email, wechat_unionid.
 wechat_unionid is digest-only (DIGEST_ONLY_FIELDS).
+
+## Write points
+
+| Call | action | Notes |
+| --- | --- | --- |
+| create_contact | create | one record per new contact |
+| update_contact / update_mobile | update | nothing is written when the patch changes no tracked field |
+| soft_delete_contact | delete | after is null; before is the masked final state |
+| restore_contact | restore | before is null; after is the masked restored state |
+| record_wechat_bind | event | reason=wechat_bind, actor_type=service |
+| record_wechat_unbind | event | reason=wechat_unbind, actor_type=service |
+| handover_primary | event | one record per contact, reason=primary_handover, shared operation_id |
+| merge_contacts | merge | one record on the survivor and one on the merged contact, shared operation_id |
 
 ## Stored shape
 
@@ -54,7 +68,7 @@ wechat_unionid, is_primary.
 
 | Variable | Required | Meaning |
 | --- | --- | --- |
-| CRM_HISTORY_HMAC_KEY | yes | digest key, at least 16 bytes; startup fails without it |
+| CRM_HISTORY_HMAC_KEY | yes | digest key, at least 32 bytes; startup fails without it |
 | DATABASE_URL | no | defaults to a local SQLite file |
 | TEST_DATABASE_URL | no | point the suite at a real database |
 | ALEMBIC_DATABASE_URL | no | target for migrations |
@@ -65,7 +79,7 @@ Export the key for this shell only, for example:
     set CRM_HISTORY_HMAC_KEY=read-it-from-your-secret-store
     export CRM_HISTORY_HMAC_KEY="read-it-from-your-secret-store"
 
-A missing, blank or too short key raises MissingHistoryKeyError from
+A missing, blank or shorter-than-32-bytes key raises MissingHistoryKeyError from
 config.load_settings, which is called by create_app, so importing app.asgi
 fails before the server binds a port.
 
@@ -79,9 +93,21 @@ fails before the server binds a port.
 
     python -m pytest -v
 
-83 passed, 1 skipped on SQLite (the skipped one asks PostgreSQL to render a
-whole row as text). Against PostgreSQL 16 the same suite reports 84 passed.
+87 passed, 1 skipped on SQLite (the skipped one asks PostgreSQL to render a
+whole row as text). Against PostgreSQL 16 the same suite reports 88 passed.
 Exit code 0 in both cases.
+
+## Negative controls
+
+The leak checks are proved to fail on purpose, so they are not tautologies:
+
+    python -m pytest tests/test_ac1_plaintext.py -q -p tests.mutation.leak_masking_mutation
+    python -m pytest tests/test_ac3_startup.py -q -p tests.mutation.skip_key_mutation
+
+The first run must report 6 failed (masking replaced by a passthrough), the
+second must report 2 failed (a default digest key invented). Both exit 1.
+Recorded output is in docs/checks/mutation-masking-disabled.log and
+docs/checks/mutation-key-check-removed.log.
 
 To run it against PostgreSQL 16:
 
@@ -96,7 +122,7 @@ The suite creates and drops crm_contact / crm_change_log in that database.
 
 * permission code crm.contact.read, supplied by the S2-IAM stub through the
   X-Actor-Id / X-Actor-Permissions / X-Org-Id headers
-* limit defaults to 20 and is capped at 100; values below 1 are rejected
+* limit defaults to 20; values outside 1..100 are rejected with 422
 * ordering is newest first by created_at then id; the cursor is opaque base64url
 * response items carry masked envelopes only; a row that somehow holds a bare
   value makes the endpoint answer 500 instead of returning it

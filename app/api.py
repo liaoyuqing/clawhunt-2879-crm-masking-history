@@ -43,6 +43,7 @@ def get_contact_history(
     limit: int = Query(
         history.DEFAULT_LIMIT,
         ge=1,
+        le=history.MAX_LIMIT,
         description="page size, capped at " + str(history.MAX_LIMIT),
     ),
     cursor: str | None = Query(None, description="opaque cursor from next_cursor"),

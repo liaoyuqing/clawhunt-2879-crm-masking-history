@@ -28,7 +28,7 @@ BACKGROUND = (252, 252, 250)
 FOREGROUND = (24, 26, 32)
 TITLE_COLOR = (12, 60, 120)
 BAR_COLOR = (232, 236, 242)
-SKIP_PATTERNS = ("generated xml file",)
+SKIP_PATTERNS = ("generated xml file", "rootdir:")
 
 
 def pick_font(size: int):

@@ -128,3 +128,64 @@ def update_mobile(
         operation_id=operation_id,
         commit=commit,
     )
+
+
+def soft_delete_contact(
+    session,
+    contact: Contact,
+    actor,
+    reason=None,
+    operation_id=None,
+    commit: bool = False,
+):
+    """Soft delete a contact and write the matching delete record."""
+    if contact.deleted_at is not None:
+        raise ContactInputError("contact is already deleted")
+    before = snapshot_contact(contact)
+    contact.deleted_at = utcnow()
+    contact.updated_at = utcnow()
+    session.flush()
+    row = history.record_change(
+        session,
+        OBJECT_TYPE_CONTACT,
+        contact.id,
+        "delete",
+        before,
+        None,
+        actor,
+        reason=reason,
+        operation_id=operation_id,
+    )
+    if commit:
+        session.commit()
+    return row
+
+
+def restore_contact(
+    session,
+    contact: Contact,
+    actor,
+    reason=None,
+    operation_id=None,
+    commit: bool = False,
+):
+    """Clear deleted_at and write the matching restore record."""
+    if contact.deleted_at is None:
+        raise ContactInputError("contact is not deleted")
+    contact.deleted_at = None
+    contact.updated_at = utcnow()
+    session.flush()
+    row = history.record_change(
+        session,
+        OBJECT_TYPE_CONTACT,
+        contact.id,
+        "restore",
+        None,
+        snapshot_contact(contact),
+        actor,
+        reason=reason,
+        operation_id=operation_id,
+    )
+    if commit:
+        session.commit()
+    return row

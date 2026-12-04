@@ -1,4 +1,4 @@
-"""The four service write points: bind, unbind, primary handover, merge."""
+"""The service write points: bind, unbind, handover, merge, delete, restore."""
 
 from __future__ import annotations
 
@@ -12,6 +12,12 @@ from app.events import (
     merge_contacts,
     record_wechat_bind,
     record_wechat_unbind,
+)
+from app.service import (
+    ContactInputError,
+    restore_contact,
+    soft_delete_contact,
+    update_contact,
 )
 from app.tracking import (
     MEMBER_IDENTITY_MEMBER,
@@ -129,3 +135,56 @@ def test_all_four_write_points_share_one_operation_id(session, make_contact):
     assert reasons.count(REASON_WECHAT_UNBIND) == 1
     assert reasons.count(REASON_PRIMARY_HANDOVER) == 2
     assert reasons.count(REASON_CONTACT_MERGE) == 2
+
+
+def test_update_with_identical_values_writes_nothing(session, make_contact):
+    contact = make_contact()
+    row = update_contact(
+        session,
+        contact,
+        {"mobile": contact.mobile, "name": contact.name},
+        actor=ACTOR_ID,
+    )
+    session.commit()
+    assert row is None
+    assert history_rows(session) == []
+
+
+def test_soft_delete_writes_one_delete_record_with_masked_tail(session, make_contact):
+    contact = make_contact()
+    row = soft_delete_contact(session, contact, ACTOR_ID)
+    session.commit()
+
+    assert row.action == "delete"
+    assert row.after is None
+    assert all(entry["new"] is None for entry in row.changes)
+    assert row.before["mobile"]["masked"] == "138****8000"
+    assert "13800138000" not in dump_history_text(session)
+    assert contact.deleted_at is not None
+    assert len(history_rows(session, contact.id)) == 1
+
+
+def test_soft_delete_twice_is_rejected_and_leaves_one_record(session, make_contact):
+    contact = make_contact()
+    soft_delete_contact(session, contact, ACTOR_ID)
+    session.commit()
+    with pytest.raises(ContactInputError):
+        soft_delete_contact(session, contact, ACTOR_ID)
+    assert len(history_rows(session, contact.id)) == 1
+
+
+def test_restore_writes_a_restore_record(session, make_contact):
+    contact = make_contact()
+    soft_delete_contact(session, contact, ACTOR_ID)
+    session.commit()
+    row = restore_contact(session, contact, ACTOR_ID)
+    session.commit()
+
+    assert row.action == "restore"
+    assert row.before is None
+    assert row.after["name"] == "Li Ming"
+    assert contact.deleted_at is None
+    assert [entry.action for entry in history_rows(session, contact.id)] == [
+        "delete",
+        "restore",
+    ]

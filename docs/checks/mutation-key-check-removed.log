@@ -10,7 +10,7 @@ E       Failed: DID NOT RAISE <class 'app.config.MissingHistoryKeyError'>
 tests\test_ac3_startup.py:47: Failed
 ______________ test_create_app_without_key_in_environment_fails _______________
 
-monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001EF75E481D0>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001F3E412F4D0>
 
     def test_create_app_without_key_in_environment_fails(monkeypatch):
         monkeypatch.delenv(ENV_NAME, raising=False)
@@ -27,4 +27,4 @@ C:\Users\Administrator\.venvs\hf-bgm\Lib\site-packages\starlette\testclient.py:4
 =========================== short test summary info ===========================
 FAILED tests/test_ac3_startup.py::test_missing_key_is_rejected_by_load_settings
 FAILED tests/test_ac3_startup.py::test_create_app_without_key_in_environment_fails
-2 failed, 6 passed, 1 warning in 3.46s
+2 failed, 6 passed, 1 warning in 8.56s

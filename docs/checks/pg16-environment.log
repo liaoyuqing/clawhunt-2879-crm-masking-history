@@ -1,5 +1,4 @@
 dialect: postgresql (16, 16)
 version: PostgreSQL 16.16 on x86_64-pc-linux-gnu, compiled by gcc (GCC) 12.3.0 20230508 (Anolis OS 12.3.0-15), 64-bit
 extension: plpgsql 1.0
-extension: vector 0.8.7
-public tables: academy_enrollments, academy_sessions, activities, activity_cancel_receipts, ai_review_queue, alembic_version, alembic_version_crm2879, artifacts, audit_record, crm_change_log, crm_contact, enrollments, entitlement_entries, entitlement_refunds, kb_chunks, kb_documents, kb_spaces, learning_records, notification_logs, notification_subscriptions, processed_events, training_camp_applications
+public tables: alembic_version_crm2879, crm_change_log, crm_contact, privacy_consent_bindings, privacy_consents, privacy_policy_versions

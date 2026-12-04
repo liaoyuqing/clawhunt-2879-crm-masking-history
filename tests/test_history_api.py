@@ -42,16 +42,19 @@ def test_default_page_is_twenty(client, session, make_contact, auth_headers):
     assert payload["next_cursor"]
 
 
-def test_limit_is_capped_at_one_hundred(client, session, make_contact, auth_headers):
+def test_limit_above_one_hundred_is_rejected(client, session, make_contact, auth_headers):
     contact = make_contact()
     seed_updates(session, contact, 105)
-    response = client.get(
+    too_big = client.get(
         HISTORY_URL.format(contact.id) + "?limit=500", headers=auth_headers
     )
-    assert response.status_code == 200
-    payload = response.json()
-    assert len(payload["items"]) == 100
-    assert payload["has_more"] is True
+    assert too_big.status_code == 422
+    at_the_ceiling = client.get(
+        HISTORY_URL.format(contact.id) + "?limit=100", headers=auth_headers
+    )
+    assert at_the_ceiling.status_code == 200
+    assert len(at_the_ceiling.json()["items"]) == 100
+    assert at_the_ceiling.json()["has_more"] is True
 
 
 def test_limit_below_one_is_rejected(client, make_contact, auth_headers):

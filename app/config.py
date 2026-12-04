@@ -16,11 +16,12 @@ ENV_DATABASE_URL = "DATABASE_URL"
 
 DEFAULT_DATABASE_URL = "sqlite+pysqlite:///./var/crm.db"
 
-MIN_HMAC_KEY_BYTES = 16
+MIN_HMAC_KEY_BYTES = 32
 
 MISSING_KEY_MESSAGE = (
     "CRM_HISTORY_HMAC_KEY is not configured: refusing to start, because change "
-    "history digests cannot be produced or verified without it"
+    "history digests cannot be produced or verified without it. Generate one "
+    "with: python -c \"import secrets; print(secrets.token_hex(32))\""
 )
 
 
